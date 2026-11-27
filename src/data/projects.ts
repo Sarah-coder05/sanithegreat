@@ -1,0 +1,184 @@
+export type Media = {
+  src: string;
+  kind: "image" | "video";
+  /** CSS object-fit, defaults to cover */
+  fit?: "cover" | "contain";
+  /** CSS object-position, defaults to top */
+  position?: string;
+  /** Background behind media (visible with `contain`) */
+  bg?: string;
+};
+
+export type GalleryBlock =
+  | { type: "full"; ratio: string; media: Media }
+  | { type: "pair"; ratio: string; items: [Media, Media] }
+  | { type: "compare"; ratio: string; before: string; after: string };
+
+export type Project = {
+  slug: string;
+  title: string;
+  /** Short line shown under the title on cards */
+  desc?: string;
+  role: string;
+  client: string;
+  link?: string;
+  /** Show the ↗ marker on the card */
+  external?: boolean;
+  card: Media;
+  hero: Media;
+  /** Hero aspect ratio; falls back to 4/3 on mobile, 2/1 on desktop */
+  heroRatio?: string;
+  body: string;
+  gallery: GalleryBlock[];
+};
+
+const img = (src: string, extra: Partial<Media> = {}): Media => ({
+  src,
+  kind: "image",
+  ...extra,
+});
+const vid = (src: string, extra: Partial<Media> = {}): Media => ({
+  src,
+  kind: "video",
+  ...extra,
+});
+
+export const projects: Project[] = [
+  {
+    slug: "velocity",
+    title: "Velocity Website Redesign",
+    role: "Consulting Designer",
+    client: "Velocity Website Redesign",
+    link: "https://velocity.africa/",
+    external: true,
+    card: img("/media/velocity-after.webp"),
+    hero: img("/media/velocity-after.webp", { fit: "contain", bg: "#fff" }),
+    heroRatio: "1920/960",
+    body: "Velocity Digital is a seed stage investment firm backing African founders building the infrastructure for trade, work, and payments. This project reimagined the brand and website experience to better express the fund’s conviction, credibility, and hands on support for early stage founders.\n\nThe redesign needed to communicate clarity, trust, speed, and conviction, while making the fund’s thesis, investment focus, and application process easier for early stage founders to understand.",
+    gallery: [
+      {
+        type: "compare",
+        ratio: "2400/2522",
+        before: "/media/velocity-before.webp",
+        after: "/media/velocity-after.webp",
+      },
+    ],
+  },
+  {
+    slug: "vollapay",
+    title: "VollaPay",
+    role: "Senior Designer/Co-founder",
+    client: "VollaPay",
+    external: true,
+    card: img("/media/volla-dark.webp"),
+    hero: img("/media/volla-dark.webp", { fit: "contain", bg: "#fff" }),
+    body: "Volla is a dependable and secure way to send money across the globe. We incorporate innovative tools to ensure that global transactions are now simpler and more convenient than ever. Whether you need to pay tuition fees overseas, transfer funds to your loved ones in Africa, or conduct international currency exchanges, Volla has got you covered.",
+    gallery: [
+      {
+        type: "full",
+        ratio: "16/9",
+        media: vid("/media/volla-homepage-v2.mp4", {
+          fit: "contain",
+          position: "center top",
+          bg: "#fff",
+        }),
+      },
+      {
+        type: "pair",
+        ratio: "1/1",
+        items: [img("/media/volla-dark.webp"), img("/media/volla-light.webp")],
+      },
+      {
+        type: "full",
+        ratio: "2576/1449",
+        media: img("/media/volla-banner.webp", { fit: "contain", bg: "#E8ECF4" }),
+      },
+    ],
+  },
+  {
+    slug: "kamapay",
+    title: "KamaPay",
+    role: "Senior Product Designer",
+    client: "KamaPay",
+    link: "https://app.ma2x.fr/kamapay/",
+    card: img("/media/kamapay-laptop.jpg"),
+    hero: img("/media/kamapay-laptop.jpg", { fit: "contain", bg: "#fff" }),
+    heroRatio: "1920/960",
+    body: "KamaPay is a cross-border payments platform for African individuals and businesses. It simplifies digital commerce through card payment processing, mobile wallets, payment links, and e-voucher tools—helping merchants accept payments, consumers transact conveniently, and businesses manage payments across more than 25 African markets.",
+    gallery: [
+      {
+        type: "full",
+        ratio: "16/10.5",
+        media: img("/media/kamapay-laptop.jpg", { position: "50% 42%", bg: "#fff" }),
+      },
+      {
+        type: "pair",
+        ratio: "2214/2772",
+        items: [
+          img("/media/kama-form-tilt.webp"),
+          img("/media/kama-history-tilt.webp"),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "swipas",
+    title: "Swipas",
+    role: "Founder/Designer",
+    client: "Swipas",
+    link: "https://www.swipas.com/",
+    card: vid("/media/swipas-card.mp4"),
+    hero: vid("/media/swipas-overview.mp4", { fit: "contain", position: "center", bg: "#000" }),
+    body: "Swipas is a local marketplace for secondhand items where every listing ends in 24 hours. Buyers swipe through items for sale nearby, make offers, and pay through escrow that is only released after they inspect the item in person.",
+    gallery: [
+      { type: "full", ratio: "16/9", media: img("/media/swipas-wide.webp", { position: "center" }) },
+      {
+        type: "pair",
+        ratio: "1/1",
+        items: [img("/media/swipas-1.webp"), img("/media/swipas-2.webp")],
+      },
+      {
+        type: "pair",
+        ratio: "1/1",
+        items: [img("/media/swipas-3.webp"), img("/media/swipas-4.webp")],
+      },
+    ],
+  },
+  {
+    slug: "edusproute",
+    title: "Edusproute",
+    role: "Senior Principal Designer/Co-founder",
+    client: "Edusproute",
+    link: "https://www.edusproute.com/",
+    external: true,
+    card: img("/media/edu-g-welcome.webp"),
+    hero: img("/media/edu-g-welcome.webp", { fit: "contain", bg: "#fff" }),
+    heroRatio: "1920/960",
+    body: "Edusproute is an edtech platform that provides practical, beginner friendly tech programs and mentorship to help Africans transition into in demand digital careers such as product design, product management, backend development, and data related roles. The platform offers structured learning tracks, cohort based programs, and mentorship experiences, combining self paced content, live sessions, and community support.",
+    gallery: [
+      {
+        type: "full",
+        ratio: "4320/2700",
+        media: img("/media/edu-g-welcome.webp", { position: "50% 28%", bg: "#fff" }),
+      },
+      {
+        type: "full",
+        ratio: "4320/3000",
+        media: img("/media/edu-g-courses.webp", { bg: "#fff" }),
+      },
+      {
+        type: "full",
+        ratio: "4320/3420",
+        media: img("/media/edu-g-jobs.webp", { bg: "#fff" }),
+      },
+      {
+        type: "pair",
+        ratio: "1/1",
+        items: [
+          img("/media/edu-ad-earning.webp"),
+          img("/media/edu-ad-voice.webp"),
+        ],
+      },
+    ],
+  },
+];

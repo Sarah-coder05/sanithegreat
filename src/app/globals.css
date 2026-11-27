@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
+/* Theme tokens (light) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #191c1f;
+  --body: #1f2226;
+  --stone: #8d969e;
+  --canvas-light: #ffffff;
+  --hairline-light: rgba(25, 28, 31, 0.1);
+  --menu-bg: #fafaf8;
+  --plate: rgba(255, 255, 255, 0.55);
+  --hover-tint: rgba(0, 0, 0, 0.06);
+  --gray-900: #16181a;
+  --page-bg: #ffffff;
+  --deck-front: #ececf0;
+  --deck-back: #dcdce2;
+}
+
+/* Theme tokens (dark) — toggled via <html data-theme="dark"> */
+:root[data-theme="dark"] {
+  --ink: #f4f4f4;
+  --body: rgba(255, 255, 255, 0.78);
+  --stone: #8d969e;
+  --canvas-light: #000000;
+  --hairline-light: rgba(255, 255, 255, 0.12);
+  --menu-bg: #0a0a0a;
+  --plate: rgba(6, 10, 22, 0.45);
+  --hover-tint: rgba(255, 255, 255, 0.1);
+  --gray-900: #16181a;
+  --page-bg: #000000;
+  --deck-front: #1c1f22;
+  --deck-back: #2a2d31;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-stone: var(--stone);
+  --color-canvas: var(--canvas-light);
+  --color-hairline: var(--hairline-light);
+  --color-menu: var(--menu-bg);
+  --color-plate: var(--plate);
+  --color-hover-tint: var(--hover-tint);
+  --color-tile: var(--gray-900);
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-saprona), "Inter Tight", var(--font-inter), system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sheet: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Layout switches from stacked to multi-column at 960px */
+  --breakpoint-desk: 60rem;
+}
+
+@layer base {
+  html {
+    background: var(--page-bg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: 0.24px;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 500ms,
+      color 500ms;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Blue gradient text used on menu link hover */
+.text-gradient-hover:hover {
+  color: transparent;
+  background-image: linear-gradient(135deg, #489edf 0%, #5786e1 50%, #6c74df 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
