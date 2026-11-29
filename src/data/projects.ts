@@ -109,15 +109,15 @@ export const projects: Project[] = [
     role: "Senior Product Designer",
     client: "KamaPay",
     link: "https://app.ma2x.fr/kamapay/",
-    card: img("/media/kamapay-laptop.jpg", cardFrame("kamapay")),
-    hero: img("/media/kamapay-laptop.jpg", { fit: "contain", bg: "#fff", ...heroFrame("kamapay") }),
+    card: img("/media/kamapay-laptop.webp", cardFrame("kamapay")),
+    hero: img("/media/kamapay-laptop.webp", { fit: "contain", bg: "#fff", ...heroFrame("kamapay") }),
     heroRatio: "1920/960",
     body: "KamaPay is a cross-border payments platform for African individuals and businesses. It simplifies digital commerce through card payment processing, mobile wallets, payment links, and e-voucher tools—helping merchants accept payments, consumers transact conveniently, and businesses manage payments across more than 25 African markets.",
     gallery: [
       {
         type: "full",
         ratio: "16/10.5",
-        media: img("/media/kamapay-laptop.jpg", { position: "50% 42%", bg: "#fff" }),
+        media: img("/media/kamapay-laptop.webp", { position: "50% 42%", bg: "#fff" }),
       },
       {
         type: "pair",

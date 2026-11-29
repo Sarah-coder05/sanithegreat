@@ -63,13 +63,17 @@ export function MediaFill({ media, alt = "", sizes = "100vw", priority, classNam
 /** Animated HTML embed. Fixed-size frames are scaled to the container's width. */
 function FrameLayer({ src, size, title }: { src: string; size?: { w: number; h: number }; title: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [fit, setFit] = useState({ scale: 0, top: 0 });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box || !size) return;
-    const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / size.w));
+    // Scale to the box width and centre vertically when the box is shorter
+    const ro = new ResizeObserver(([e]) => {
+      const scale = e.contentRect.width / size.w;
+      setFit({ scale, top: Math.round((e.contentRect.height - size.h * scale) / 2) });
+    });
     ro.observe(box);
     return () => ro.disconnect();
   }, [size]);
@@ -81,7 +85,7 @@ function FrameLayer({ src, size, title }: { src: string; size?: { w: number; h: 
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{ opacity: loaded ? 1 : 0, transition: "opacity 400ms ease" }}
     >
-      {(!size || scale > 0) && (
+      {(!size || fit.scale > 0) && (
         <iframe
           src={src}
           title={title || "Animated preview"}
@@ -91,7 +95,7 @@ function FrameLayer({ src, size, title }: { src: string; size?: { w: number; h: 
           className="absolute top-0 left-0 border-0 bg-white"
           style={
             size
-              ? { width: size.w, height: size.h, transformOrigin: "0 0", transform: `scale(${scale})` }
+              ? { top: fit.top, width: size.w, height: size.h, transformOrigin: "0 0", transform: `scale(${fit.scale})` }
               : { width: "100%", height: "100%" }
           }
         />

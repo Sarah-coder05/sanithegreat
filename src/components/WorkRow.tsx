@@ -5,6 +5,9 @@ import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { projects, type Project } from "@/data/projects";
 import { MediaFill } from "./MediaFill";
 
+/** Staggered card heights, as a fraction of the full 1080×1350 card */
+const RHYTHM = [0.84, 1, 0.72, 1, 0.84];
+
 type Props = {
   /** Wheel-to-horizontal scrolling is paused while overlays are open */
   active: boolean;
@@ -64,7 +67,13 @@ export function WorkRow({ active, onOpen }: Props) {
       className="no-scrollbar relative z-[1] mt-auto flex items-end justify-[safe_center] gap-3.5 overflow-x-auto px-4 pt-6 pb-8 sm:gap-6 sm:px-6 sm:py-14"
     >
       {projects.map((p, i) => (
-        <ProjectCard key={p.slug} project={p} priority={i < 3} onOpen={() => onOpen(i)} />
+        <ProjectCard
+          key={p.slug}
+          project={p}
+          rhythm={RHYTHM[i % RHYTHM.length]}
+          priority={i < 3}
+          onOpen={() => onOpen(i)}
+        />
       ))}
     </section>
   );
@@ -72,10 +81,12 @@ export function WorkRow({ active, onOpen }: Props) {
 
 function ProjectCard({
   project,
+  rhythm,
   priority,
   onOpen,
 }: {
   project: Project;
+  rhythm: number;
   priority: boolean;
   onOpen: () => void;
 }) {
@@ -131,7 +142,8 @@ function ProjectCard({
     >
       <div
         onMouseMove={onMouseMove}
-        className="relative aspect-[1080/1350] w-full overflow-hidden rounded-[20px] bg-tile transition-[transform,box-shadow] duration-[240ms] ease-out-expo hover:scale-[1.03] hover:shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+        style={{ aspectRatio: `1080 / ${Math.round(1350 * rhythm)}` }}
+        className="relative w-full overflow-hidden rounded-[20px] bg-tile transition-[transform,box-shadow] duration-[240ms] ease-out-expo hover:scale-[1.03] hover:shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
       >
         <MediaFill
           media={project.card}
