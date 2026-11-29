@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       { source: `/${encodeURIComponent("My Portfolio")}\\.dc\\.html`, destination: "/", permanent: false },
     ];
   },
+  images: {
+    // AVIF first: noticeably smaller than WebP for the case-study screenshots
+    formats: ["image/avif", "image/webp"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

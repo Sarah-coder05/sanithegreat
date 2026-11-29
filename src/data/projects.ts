@@ -7,6 +7,8 @@ export type Media = {
   position?: string;
   /** Background behind media (visible with `contain`) */
   bg?: string;
+  /** Still frame shown while a video loads */
+  poster?: string;
   /** Animated HTML embed played over the poster */
   frame?: string;
   /** Native size of a fixed-size frame; it is scaled to fit. Omit to fill. */
@@ -135,8 +137,8 @@ export const projects: Project[] = [
     role: "Founder/Designer",
     client: "Swipas",
     link: "https://www.swipas.com/",
-    card: vid("/media/swipas-card.mp4"),
-    hero: vid("/media/swipas-overview.mp4", { fit: "contain", position: "center", bg: "#000" }),
+    card: vid("/media/swipas-card.mp4", { poster: "/media/swipas-01.webp" }),
+    hero: vid("/media/swipas-overview.mp4", { fit: "contain", position: "center", bg: "#000", poster: "/media/swipas-03.webp" }),
     body: "Swipas is a local marketplace for secondhand items where every listing ends in 24 hours. Buyers swipe through items for sale nearby, make offers, and pay through escrow that is only released after they inspect the item in person.",
     gallery: [
       { type: "full", ratio: "16/9", media: img("/media/swipas-wide.webp", { position: "center" }) },

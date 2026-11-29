@@ -7,21 +7,18 @@ import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   weight: ["400", "600"],
 });
 
 const saprona = localFont({
   variable: "--font-saprona",
   display: "swap",
+  // Only the weights the site uses (body 400, headings 500/600)
   src: [
-    { path: "../fonts/Saprona-200.ttf", weight: "200" },
-    { path: "../fonts/Saprona-300.ttf", weight: "300" },
-    { path: "../fonts/Saprona-400.ttf", weight: "400" },
-    { path: "../fonts/Saprona-500.ttf", weight: "500" },
-    { path: "../fonts/Saprona-600.ttf", weight: "600" },
-    { path: "../fonts/Saprona-700.ttf", weight: "700" },
-    { path: "../fonts/Saprona-900.ttf", weight: "900" },
+    { path: "../fonts/Saprona-400.woff2", weight: "400" },
+    { path: "../fonts/Saprona-500.woff2", weight: "500" },
+    { path: "../fonts/Saprona-600.woff2", weight: "600" },
   ],
 });
 

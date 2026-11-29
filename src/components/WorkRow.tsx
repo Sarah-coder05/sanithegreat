@@ -152,6 +152,7 @@ function ProjectCard({
           alt={`${project.title} preview`}
           sizes="(max-width: 446px) 78vw, 348px"
           priority={priority}
+          defer
         />
         <div
           ref={pillRef}
