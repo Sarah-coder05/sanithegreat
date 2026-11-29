@@ -11,6 +11,7 @@ import { projects } from "@/data/projects";
 import { site } from "@/data/site";
 import { MediaFill } from "./MediaFill";
 import { WeatherIcon } from "./WeatherIcon";
+import { ARCHIVE_SRC } from "./ArchiveOverlay";
 import type { Condition } from "@/lib/sky";
 
 const ease = "cubic-bezier(0.16,1,0.3,1)";
@@ -40,6 +41,14 @@ export function MenuOverlay({
   manualTheme,
   onAutoTheme,
 }: Props) {
+  // Warm the browser cache for the Archive as soon as the menu opens
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (!open || warmed.current) return;
+    warmed.current = true;
+    fetch(ARCHIVE_SRC, { priority: "low" }).catch(() => {});
+  }, [open]);
+
   /** Staggered reveal applied to each block in the menu */
   const reveal = (delay: number, distance = 32): CSSProperties => ({
     opacity: open ? 1 : 0,

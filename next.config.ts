@@ -12,14 +12,16 @@ const designEmbeds: Record<string, string> = {
 };
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return Object.entries(designEmbeds).map(([name, destination]) => ({
-      source: `/${encodeURIComponent(name)}\\.dc\\.html`,
-      destination,
-    }));
-  },
+  // Redirect (not rewrite) so each embed's relative media/ paths resolve under /embeds/
   async redirects() {
-    return [{ source: `/${encodeURIComponent("My Portfolio")}\\.dc\\.html`, destination: "/", permanent: false }];
+    return [
+      ...Object.entries(designEmbeds).map(([name, destination]) => ({
+        source: `/${encodeURIComponent(name)}\\.dc\\.html`,
+        destination,
+        permanent: false,
+      })),
+      { source: `/${encodeURIComponent("My Portfolio")}\\.dc\\.html`, destination: "/", permanent: false },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,
