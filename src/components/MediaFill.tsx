@@ -60,19 +60,20 @@ export function MediaFill({ media, alt = "", sizes = "100vw", priority, classNam
   );
 }
 
-/** Animated HTML embed. Fixed-size frames are scaled to the container's width. */
+/** Animated HTML embed. Fixed-size frames are scaled to cover the container. */
 function FrameLayer({ src, size, title }: { src: string; size?: { w: number; h: number }; title: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ scale: 0, top: 0 });
+  const [fit, setFit] = useState({ scale: 0, left: 0, top: 0 });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box || !size) return;
-    // Scale to the box width and centre vertically when the box is shorter
+    // Cover the box (like object-fit: cover) and centre the overflow
     const ro = new ResizeObserver(([e]) => {
-      const scale = e.contentRect.width / size.w;
-      setFit({ scale, top: Math.round((e.contentRect.height - size.h * scale) / 2) });
+      const { width: w, height: h } = e.contentRect;
+      const scale = Math.max(w / size.w, h / size.h);
+      setFit({ scale, left: Math.round((w - size.w * scale) / 2), top: Math.round((h - size.h * scale) / 2) });
     });
     ro.observe(box);
     return () => ro.disconnect();
@@ -95,7 +96,7 @@ function FrameLayer({ src, size, title }: { src: string; size?: { w: number; h: 
           className="absolute top-0 left-0 border-0 bg-white"
           style={
             size
-              ? { top: fit.top, width: size.w, height: size.h, transformOrigin: "0 0", transform: `scale(${fit.scale})` }
+              ? { left: fit.left, top: fit.top, width: size.w, height: size.h, transformOrigin: "0 0", transform: `scale(${fit.scale})` }
               : { width: "100%", height: "100%" }
           }
         />
