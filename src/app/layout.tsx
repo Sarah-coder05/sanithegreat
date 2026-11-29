@@ -28,11 +28,13 @@ const saprona = localFont({
 const title = `${site.name} · ${site.role}`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  alternates: { canonical: "/" },
   title,
   description: site.description,
   authors: [{ name: site.name }],
   robots: { index: true, follow: true },
-  openGraph: { type: "website", title, description: site.description },
+  openGraph: { type: "website", url: "/", siteName: site.name, title, description: site.description },
   twitter: { card: "summary_large_image", title, description: site.description },
 };
 
@@ -44,6 +46,8 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
+  url: site.url,
+  sameAs: site.socials.map((s) => s.href),
   jobTitle: site.role,
   email: `mailto:${site.email}`,
   description: site.description,

@@ -1,6 +1,7 @@
 export const site = {
   name: "Sani Christopher",
   handle: "Sanithegreat",
+  url: "https://www.sanithegreat.com",
   role: "Senior Principal Designer",
   email: "sani.christopher@gmail.com",
   city: "Abuja, FCT",
