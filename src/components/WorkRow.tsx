@@ -64,7 +64,9 @@ export function WorkRow({ active, onOpen }: Props) {
     <section
       ref={rowRef}
       aria-label="Selected work"
-      className="no-scrollbar relative z-[1] mt-auto flex items-end justify-[safe_center] gap-3.5 overflow-x-auto px-4 pt-6 pb-8 sm:gap-6 sm:px-6 sm:py-14"
+      // Centre the cards when they fit; "safe" keeps the first card reachable when they overflow
+      style={{ justifyContent: "safe center" }}
+      className="no-scrollbar relative z-[1] mt-auto flex items-end gap-3.5 overflow-x-auto px-4 pt-6 pb-8 sm:gap-6 sm:px-6 sm:py-14"
     >
       {projects.map((p, i) => (
         <ProjectCard
