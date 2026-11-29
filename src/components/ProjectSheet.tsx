@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "@phosphor-icons/react";
 import { projects, type GalleryBlock, type Project } from "@/data/projects";
-import { MediaFill, Spinner } from "./MediaFill";
+import { MediaFill, Shimmer } from "./MediaFill";
 
 type Props = {
   /** Index of the open project, or null when closed */
@@ -164,7 +164,7 @@ function CaseStudy({ project: p }: { project: Project }) {
         className={`relative w-full bg-tile ${p.heroRatio ? "" : "aspect-[4/3] sm:aspect-[2/1]"}`}
         style={p.heroRatio ? { aspectRatio: p.heroRatio } : undefined}
       >
-        <MediaFill media={p.hero} alt={`${p.title} overview`} sizes="1120px" priority loader frameDelay={750} />
+        <MediaFill media={p.hero} alt={`${p.title} overview`} sizes="1120px" priority frameDelay={750} />
       </div>
 
       <div className="grid grid-cols-1 gap-x-[clamp(24px,6vw,96px)] gap-y-8 px-5 pt-8 pb-10 sm:px-[clamp(24px,4vw,40px)] sm:pt-12 sm:pb-14 desk:grid-cols-3">
@@ -223,14 +223,14 @@ function GalleryRow({ block }: { block: GalleryBlock }) {
   if (block.type === "full")
     return (
       <div className={tile} style={{ aspectRatio: block.ratio }}>
-        <MediaFill media={block.media} sizes="1100px" loader />
+        <MediaFill media={block.media} sizes="1100px" />
       </div>
     );
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-3">
       {block.items.map((m) => (
         <div key={m.src} className={tile} style={{ aspectRatio: block.ratio }}>
-          <MediaFill media={m} sizes="(max-width: 640px) 100vw, 550px" loader />
+          <MediaFill media={m} sizes="(max-width: 640px) 100vw, 550px" />
         </div>
       ))}
     </div>
@@ -281,7 +281,7 @@ function CompareSlider({ ratio, before, after }: { ratio: string; before: string
         <span className={`${pill} left-5`}>Before</span>
       </div>
       <span className={`${pill} right-5`}>After</span>
-      <Spinner visible={ready < 2} />
+      {ready < 2 && <Shimmer />}
       <div
         className="pointer-events-none absolute inset-y-0 -ml-px w-0.5 bg-white"
         style={{ left: `${pos}%` }}

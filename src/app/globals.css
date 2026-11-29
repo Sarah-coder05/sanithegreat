@@ -110,3 +110,21 @@
     animation: none !important;
   }
 }
+
+/* Media loading: shimmer sweep, then fade in (from the design) */
+@keyframes stg-shimmer {
+  0% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+@keyframes stg-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

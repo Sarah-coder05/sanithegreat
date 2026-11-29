@@ -20,8 +20,6 @@ type Props = {
   defer?: boolean;
   /** Wait this long before starting the animated frame (e.g. until a sheet has slid in) */
   frameDelay?: number;
-  /** Show a spinner until the media has loaded */
-  loader?: boolean;
 };
 
 /**
@@ -37,11 +35,12 @@ export function MediaFill({
   noFrame,
   defer,
   frameDelay = 0,
-  loader,
 }: Props) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const armed = useArmed(boxRef, !!defer);
-  const [loaded, setLoaded] = useState(false);
+  const mediaRef = useRef<HTMLImageElement & HTMLVideoElement>(null);
+  const phase = useLoadPhase(mediaRef, media.kind === "video");
+  const fadeIn = phase.state === "fade" ? { animation: "stg-fade-in 360ms cubic-bezier(0.16,1,0.3,1)" } : undefined;
   const style = {
     objectFit: media.fit ?? "cover",
     objectPosition: media.position ?? "top",
@@ -51,6 +50,7 @@ export function MediaFill({
   const base =
     media.kind === "video" ? (
       <video
+        ref={mediaRef}
         src={armed ? media.src : undefined}
         poster={media.poster}
         autoPlay
@@ -59,21 +59,24 @@ export function MediaFill({
         playsInline
         preload={armed ? "auto" : "none"}
         aria-label={alt || undefined}
-        onLoadedData={() => setLoaded(true)}
+        onLoadedData={phase.onLoad}
+        onError={phase.onLoad}
         className={`pointer-events-none absolute inset-0 block size-full ${className}`}
-        style={style}
+        style={{ ...style, ...fadeIn }}
       />
     ) : (
       <Image
+        ref={mediaRef}
         src={media.src}
         alt={alt}
         fill
         sizes={sizes}
         priority={priority}
         draggable={false}
-        onLoad={() => setLoaded(true)}
+        onLoad={phase.onLoad}
+        onError={phase.onLoad}
         className={`pointer-events-none block ${className}`}
-        style={style}
+        style={{ ...style, ...fadeIn }}
       />
     );
 
@@ -85,25 +88,48 @@ export function MediaFill({
       {media.frame && !noFrame && armed && (
         <FrameLayer src={media.frame} size={media.frameSize} title={alt} delay={frameDelay} />
       )}
-      {loader && <Spinner visible={!loaded} />}
+      {/* A video's poster already fills the space while it loads */}
+      {phase.state === "loading" && !media.poster && <Shimmer />}
     </>
   );
 }
 
-/** Small centred ring shown while media loads. */
-export function Spinner({ visible }: { visible: boolean }) {
+/**
+ * Loading placeholder from the design: a soft grey highlight sweeping
+ * across the media's space until it arrives.
+ */
+export function Shimmer() {
   return (
     <span
       role="status"
-      aria-label={visible ? "Loading" : undefined}
-      className="pointer-events-none absolute inset-0 grid place-items-center"
-      style={{ opacity: visible ? 1 : 0, transition: "opacity 300ms ease" }}
-    >
-      <span className="grid size-11 place-items-center rounded-full bg-black/45 backdrop-blur-md">
-        <span className="size-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-      </span>
-    </span>
+      aria-label="Loading"
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage:
+          "linear-gradient(100deg,rgba(128,128,128,0) 30%,rgba(128,128,128,0.16) 50%,rgba(128,128,128,0) 70%)",
+        backgroundSize: "200% 100%",
+        backgroundRepeat: "no-repeat",
+        animation: "stg-shimmer 1.4s linear infinite",
+      }}
+    />
   );
+}
+
+/**
+ * "loading" until the media arrives, then "fade" (fade in once). Media that is
+ * already loaded when it mounts (e.g. cached) goes straight to "done".
+ */
+export function useLoadPhase(ref: RefObject<HTMLImageElement | HTMLVideoElement | null>, isVideo: boolean) {
+  const [state, setState] = useState<"loading" | "fade" | "done">("loading");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ready = isVideo
+      ? (el as HTMLVideoElement).readyState >= 2
+      : (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0;
+    if (ready) setTimeout(() => setState((s) => (s === "loading" ? "done" : s)), 0);
+  }, [ref, isVideo]);
+  return { state, onLoad: () => setState((s) => (s === "loading" ? "fade" : s)) };
 }
 
 /* Deferred start: after page load, when near the viewport, one at a time */
