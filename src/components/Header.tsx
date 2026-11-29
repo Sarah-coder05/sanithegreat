@@ -10,10 +10,11 @@ type Props = {
   menuOpen: boolean;
   onToggleTheme: () => void;
   onToggleMenu: () => void;
+  onHome: () => void;
 };
 
 /** Floating glass nav pill. Widens when the menu opens. */
-export function Header({ dark, menuOpen, onToggleTheme, onToggleMenu }: Props) {
+export function Header({ dark, menuOpen, onToggleTheme, onToggleMenu, onHome }: Props) {
   return (
     <header className="pointer-events-none sticky top-0 z-10 flex justify-center px-3 pt-3 sm:px-4 sm:pt-6">
       <nav
@@ -28,7 +29,7 @@ export function Header({ dark, menuOpen, onToggleTheme, onToggleMenu }: Props) {
         }}
       >
         <div className="relative flex h-[60px] items-center justify-between pr-4 pl-6">
-          <NameSwap />
+          <NameSwap onHome={onHome} />
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -67,7 +68,7 @@ export function Header({ dark, menuOpen, onToggleTheme, onToggleMenu }: Props) {
 }
 
 /** Alternates between full name and handle every 5s with a blur-slide. */
-function NameSwap() {
+function NameSwap({ onHome }: { onHome: () => void }) {
   const [alt, setAlt] = useState(false);
   useEffect(() => {
     const id = setInterval(() => setAlt((a) => !a), 5000);
@@ -85,6 +86,10 @@ function NameSwap() {
   return (
     <a
       href="#"
+      onClick={(e) => {
+        e.preventDefault();
+        onHome();
+      }}
       aria-label={site.name}
       className="relative grid font-display text-xl font-medium tracking-[-0.18px] text-ink"
     >

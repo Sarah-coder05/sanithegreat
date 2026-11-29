@@ -7,6 +7,10 @@ export type Media = {
   position?: string;
   /** Background behind media (visible with `contain`) */
   bg?: string;
+  /** Animated HTML embed played over the poster */
+  frame?: string;
+  /** Native size of a fixed-size frame; it is scaled to fit. Omit to fill. */
+  frameSize?: { w: number; h: number };
 };
 
 export type GalleryBlock =
@@ -37,6 +41,10 @@ const img = (src: string, extra: Partial<Media> = {}): Media => ({
   kind: "image",
   ...extra,
 });
+const CARD_FRAME = { w: 1080, h: 1350 };
+const cardFrame = (slug: string) => ({ frame: `/embeds/${slug}-card.html?embed=1`, frameSize: CARD_FRAME });
+const heroFrame = (slug: string) => ({ frame: `/embeds/${slug}-overview.html?embed=1` });
+
 const vid = (src: string, extra: Partial<Media> = {}): Media => ({
   src,
   kind: "video",
@@ -51,8 +59,8 @@ export const projects: Project[] = [
     client: "Velocity Website Redesign",
     link: "https://velocity.africa/",
     external: true,
-    card: img("/media/velocity-after.webp"),
-    hero: img("/media/velocity-after.webp", { fit: "contain", bg: "#fff" }),
+    card: img("/media/velocity-after.webp", cardFrame("velocity")),
+    hero: img("/media/velocity-after.webp", { fit: "contain", bg: "#fff", ...heroFrame("velocity") }),
     heroRatio: "1920/960",
     body: "Velocity Digital is a seed stage investment firm backing African founders building the infrastructure for trade, work, and payments. This project reimagined the brand and website experience to better express the fund’s conviction, credibility, and hands on support for early stage founders.\n\nThe redesign needed to communicate clarity, trust, speed, and conviction, while making the fund’s thesis, investment focus, and application process easier for early stage founders to understand.",
     gallery: [
@@ -70,8 +78,8 @@ export const projects: Project[] = [
     role: "Senior Designer/Co-founder",
     client: "VollaPay",
     external: true,
-    card: img("/media/volla-dark.webp"),
-    hero: img("/media/volla-dark.webp", { fit: "contain", bg: "#fff" }),
+    card: img("/media/volla-dark.webp", cardFrame("vollapay")),
+    hero: img("/media/volla-dark.webp", { fit: "contain", bg: "#fff", ...heroFrame("vollapay") }),
     body: "Volla is a dependable and secure way to send money across the globe. We incorporate innovative tools to ensure that global transactions are now simpler and more convenient than ever. Whether you need to pay tuition fees overseas, transfer funds to your loved ones in Africa, or conduct international currency exchanges, Volla has got you covered.",
     gallery: [
       {
@@ -101,8 +109,8 @@ export const projects: Project[] = [
     role: "Senior Product Designer",
     client: "KamaPay",
     link: "https://app.ma2x.fr/kamapay/",
-    card: img("/media/kamapay-laptop.jpg"),
-    hero: img("/media/kamapay-laptop.jpg", { fit: "contain", bg: "#fff" }),
+    card: img("/media/kamapay-laptop.jpg", cardFrame("kamapay")),
+    hero: img("/media/kamapay-laptop.jpg", { fit: "contain", bg: "#fff", ...heroFrame("kamapay") }),
     heroRatio: "1920/960",
     body: "KamaPay is a cross-border payments platform for African individuals and businesses. It simplifies digital commerce through card payment processing, mobile wallets, payment links, and e-voucher tools—helping merchants accept payments, consumers transact conveniently, and businesses manage payments across more than 25 African markets.",
     gallery: [
@@ -151,8 +159,8 @@ export const projects: Project[] = [
     client: "Edusproute",
     link: "https://www.edusproute.com/",
     external: true,
-    card: img("/media/edu-g-welcome.webp"),
-    hero: img("/media/edu-g-welcome.webp", { fit: "contain", bg: "#fff" }),
+    card: img("/media/edu-g-welcome.webp", cardFrame("edusproute")),
+    hero: img("/media/edu-g-welcome.webp", { fit: "contain", bg: "#fff", ...heroFrame("edusproute") }),
     heroRatio: "1920/960",
     body: "Edusproute is an edtech platform that provides practical, beginner friendly tech programs and mentorship to help Africans transition into in demand digital careers such as product design, product management, backend development, and data related roles. The platform offers structured learning tracks, cohort based programs, and mentorship experiences, combining self paced content, live sessions, and community support.",
     gallery: [

@@ -14,6 +14,8 @@
   --page-bg: #ffffff;
   --deck-front: #ececf0;
   --deck-back: #dcdce2;
+  --about-bg: #f9f4f3;
+  --about-card: #ffffff;
 }
 
 /* Theme tokens (dark) — toggled via <html data-theme="dark"> */
@@ -30,6 +32,8 @@
   --page-bg: #000000;
   --deck-front: #1c1f22;
   --deck-back: #2a2d31;
+  --about-bg: #000000;
+  --about-card: #16181a;
 }
 
 @theme inline {
@@ -42,6 +46,8 @@
   --color-plate: var(--plate);
   --color-hover-tint: var(--hover-tint);
   --color-tile: var(--gray-900);
+  --color-about: var(--about-bg);
+  --color-about-card: var(--about-card);
 
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-saprona), "Inter Tight", var(--font-inter), system-ui, sans-serif;

@@ -17,7 +17,7 @@ const ease = "cubic-bezier(0.16,1,0.3,1)";
 
 type Props = {
   open: boolean;
-  onClose: () => void;
+  onOpenAbout: () => void;
   onOpenProject: (index: number) => void;
   time: string;
   condition: Condition;
@@ -29,7 +29,7 @@ type Props = {
 
 export function MenuOverlay({
   open,
-  onClose,
+  onOpenAbout,
   onOpenProject,
   time,
   condition,
@@ -47,7 +47,14 @@ export function MenuOverlay({
   });
 
   const links = [
-    { label: "About", href: "#", onClick: onClose },
+    {
+      label: "About",
+      href: "#about",
+      onClick: (e: React.MouseEvent) => {
+        e.preventDefault();
+        onOpenAbout();
+      },
+    },
     { label: "Resume", href: site.resume, external: true },
   ];
 
@@ -273,7 +280,7 @@ function CardDeck({ open, onSelect }: { open: boolean; onSelect: (i: number) => 
               }}
             >
               {(p.card.kind === "image" || open) && pos <= 1 && (
-                <MediaFill media={p.card} sizes="320px" />
+                <MediaFill media={p.card} sizes="320px" noFrame={!open} />
               )}
             </div>
           );
