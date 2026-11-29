@@ -17,8 +17,9 @@ const ease = "cubic-bezier(0.16,1,0.3,1)";
 
 type Props = {
   open: boolean;
+  onClose: () => void;
   onOpenAbout: () => void;
-  onOpenProject: (index: number) => void;
+  onOpenArchive: () => void;
   time: string;
   condition: Condition;
   dark: boolean;
@@ -29,8 +30,9 @@ type Props = {
 
 export function MenuOverlay({
   open,
+  onClose,
   onOpenAbout,
-  onOpenProject,
+  onOpenArchive,
   time,
   condition,
   dark,
@@ -53,6 +55,14 @@ export function MenuOverlay({
       onClick: (e: React.MouseEvent) => {
         e.preventDefault();
         onOpenAbout();
+      },
+    },
+    {
+      label: "Archive",
+      href: "/archive.html",
+      onClick: (e: React.MouseEvent) => {
+        e.preventDefault();
+        onOpenArchive();
       },
     },
     { label: "Resume", href: site.resume, external: true },
@@ -98,7 +108,7 @@ export function MenuOverlay({
           ))}
         </nav>
 
-        <CardDeck open={open} onSelect={onOpenProject} />
+        <CardDeck open={open} onClose={onClose} />
 
         <div className="flex max-w-[360px] flex-col gap-7 justify-self-start sm:gap-10 desk:justify-self-end">
           <div className="flex flex-col gap-4">
@@ -162,14 +172,13 @@ export function MenuOverlay({
 }
 
 /** Tinder-style stack of project covers: drag or use arrows to browse. */
-function CardDeck({ open, onSelect }: { open: boolean; onSelect: (i: number) => void }) {
+function CardDeck({ open, onClose }: { open: boolean; onClose: () => void }) {
   const n = projects.length;
   const [deck, setDeck] = useState(0);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [fly, setFly] = useState(0);
   const startX = useRef(0);
-  const moved = useRef(false);
   const flyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const nudged = useRef(false);
 
@@ -204,16 +213,13 @@ function CardDeck({ open, onSelect }: { open: boolean; onSelect: (i: number) => 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (fly) return;
     startX.current = e.clientX;
-    moved.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
     setDx(0);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragging) return;
-    const d = e.clientX - startX.current;
-    if (Math.abs(d) > 4) moved.current = true;
-    setDx(d);
+    setDx(e.clientX - startX.current);
   };
   const onPointerUp = () => {
     if (!dragging) return;
@@ -221,7 +227,6 @@ function CardDeck({ open, onSelect }: { open: boolean; onSelect: (i: number) => 
     else {
       setDragging(false);
       setDx(0);
-      if (!moved.current) onSelect(deck);
     }
   };
 
@@ -296,13 +301,16 @@ function CardDeck({ open, onSelect }: { open: boolean; onSelect: (i: number) => 
         >
           <ArrowLeft size={18} />
         </button>
-        <button
-          type="button"
-          onClick={() => onSelect(deck)}
-          className="min-w-[120px] cursor-pointer text-center tracking-[0.24px] text-ink"
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            onClose();
+          }}
+          className="min-w-[120px] text-center tracking-[0.24px] text-ink"
         >
           {projects[deck].title}
-        </button>
+        </a>
         <button
           type="button"
           onClick={() => fling(1, 1)}
