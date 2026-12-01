@@ -196,7 +196,22 @@ function FrameLayer({
   const boxRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 0, left: 0, top: 0 });
   const [started, setStarted] = useState(delay === 0);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // When the page can't be fetched (e.g. offline) the browser shows its own
+  // error page, which is cross-origin. Detect that and keep the poster instead.
+  const onLoad = () => {
+    let ok = false;
+    try {
+      ok = !!frameRef.current?.contentDocument?.body;
+    } catch {
+      ok = false;
+    }
+    if (ok) setLoaded(true);
+    else setFailed(true);
+  };
 
   useEffect(() => {
     if (delay === 0) return;
@@ -224,12 +239,13 @@ function FrameLayer({
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{ opacity: loaded ? 1 : 0, transition: "opacity 400ms ease" }}
     >
-      {started && (!size || fit.scale > 0) && (
+      {started && !failed && (!size || fit.scale > 0) && (
         <iframe
+          ref={frameRef}
           src={src}
           title={title || "Animated preview"}
           tabIndex={-1}
-          onLoad={() => setLoaded(true)}
+          onLoad={onLoad}
           className="absolute top-0 left-0 border-0 bg-white"
           style={
             size
