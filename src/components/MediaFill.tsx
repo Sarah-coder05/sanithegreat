@@ -20,6 +20,11 @@ type Props = {
   defer?: boolean;
   /** Wait this long before starting the animated frame (e.g. until a sheet has slid in) */
   frameDelay?: number;
+  /**
+   * Show the loader instead of the still image until the animated frame is
+   * ready. The still only appears if the animation can't load.
+   */
+  loaderUntilFrame?: boolean;
 };
 
 /**
@@ -35,16 +40,27 @@ export function MediaFill({
   noFrame,
   defer,
   frameDelay = 0,
+  loaderUntilFrame,
 }: Props) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const armed = useArmed(boxRef, !!defer);
   const mediaRef = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const phase = useLoadPhase(mediaRef, media.kind === "video");
-  const fadeIn = phase.state === "fade" ? { animation: "stg-fade-in 360ms cubic-bezier(0.16,1,0.3,1)" } : undefined;
+  const [frame, setFrame] = useState<"pending" | "ready" | "failed">("pending");
+  const hasFrame = !!media.frame && !noFrame;
+  // Hide the still while its animation is on the way, so it doesn't read as a duplicate
+  const waitForFrame = !!loaderUntilFrame && hasFrame && frame === "pending";
+  const stillHidden = !!loaderUntilFrame && hasFrame && frame !== "failed";
+  // (A running fade-in animation would override the hidden opacity, so skip it then)
+  const fadeIn =
+    (phase.state === "fade" && !stillHidden) || (loaderUntilFrame && frame === "failed")
+      ? { animation: "stg-fade-in 360ms cubic-bezier(0.16,1,0.3,1)" }
+      : undefined;
   const style = {
     objectFit: media.fit ?? "cover",
     objectPosition: media.position ?? "top",
     background: media.bg,
+    ...(stillHidden ? { opacity: 0 } : null),
   } as const;
 
   const base =
@@ -86,10 +102,17 @@ export function MediaFill({
       <span ref={boxRef} aria-hidden className="pointer-events-none absolute inset-0" />
       {base}
       {media.frame && !noFrame && armed && (
-        <FrameLayer src={media.frame} size={media.frameSize} title={alt} delay={frameDelay} />
+        <FrameLayer
+          src={media.frame}
+          size={media.frameSize}
+          title={alt}
+          delay={frameDelay}
+          onReady={() => setFrame("ready")}
+          onFail={() => setFrame("failed")}
+        />
       )}
       {/* A video's poster already fills the space while it loads */}
-      {phase.state === "loading" && !media.poster && <Shimmer />}
+      {(waitForFrame || (phase.state === "loading" && !media.poster && !stillHidden)) && <Shimmer />}
     </>
   );
 }
@@ -187,11 +210,15 @@ function FrameLayer({
   size,
   title,
   delay,
+  onReady,
+  onFail,
 }: {
   src: string;
   size?: { w: number; h: number };
   title: string;
   delay: number;
+  onReady?: () => void;
+  onFail?: () => void;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 0, left: 0, top: 0 });
@@ -209,8 +236,14 @@ function FrameLayer({
     } catch {
       ok = false;
     }
-    if (ok) setLoaded(true);
-    else setFailed(true);
+    if (ok) {
+      setLoaded(true);
+      // Let the frame fade in over the loader rather than popping
+      setTimeout(() => onReady?.(), 400);
+    } else {
+      setFailed(true);
+      onFail?.();
+    }
   };
 
   useEffect(() => {

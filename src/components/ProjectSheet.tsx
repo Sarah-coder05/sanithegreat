@@ -164,7 +164,7 @@ function CaseStudy({ project: p }: { project: Project }) {
         className={`relative w-full bg-tile ${p.heroRatio ? "" : "aspect-[4/3] sm:aspect-[2/1]"}`}
         style={p.heroRatio ? { aspectRatio: p.heroRatio } : undefined}
       >
-        <MediaFill media={p.hero} alt={`${p.title} overview`} sizes="1120px" priority frameDelay={750} />
+        <MediaFill media={p.hero} alt={`${p.title} overview`} sizes="1120px" priority frameDelay={750} loaderUntilFrame />
       </div>
 
       <div className="grid grid-cols-1 gap-x-[clamp(24px,6vw,96px)] gap-y-8 px-5 pt-8 pb-10 sm:px-[clamp(24px,4vw,40px)] sm:pt-12 sm:pb-14 desk:grid-cols-3">
