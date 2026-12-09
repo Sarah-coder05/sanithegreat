@@ -216,12 +216,9 @@ export const projects: Project[] = [
     hero: img("/media/impact/impact-wall.webp", { position: "center" }),
     heroRatio: "1920/960",
     body: "The Velocity 2025 Impact Report presents the fund’s year in a clear, visual story: the founders it backed, the progress across its portfolio, and the impact of its hands-on support for early-stage African companies.",
+    // The collage leads the gallery in the design; it moves back here once the
+    // animated header is exported and replaces it above
     gallery: [
-      {
-        type: "full",
-        ratio: "2400/1415",
-        media: img("/media/impact/impact-wall.webp", { position: "center" }),
-      },
       { type: "full", ratio: "2568/1632", media: img("/media/impact/impact-laptop.webp") },
       {
         type: "full",
